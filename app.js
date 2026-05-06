@@ -49,8 +49,11 @@ app.post('/import', routes.import);
 app.use(st({path: './public', url: '/public'}));
 
 // Add the option to output (sanitized!) markdown
-marked.setOptions({ sanitize: true });
-app.locals.marked = marked;
+// marked 12.x uses marked.use() to set global options
+marked.use({ gfm: true, breaks: true });
+app.locals.marked = function(content) {
+  return marked.parse(content, { gfm: true, breaks: true });
+};
 
 // development only
 if (app.get('env') == 'development') {
