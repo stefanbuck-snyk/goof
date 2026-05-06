@@ -20,17 +20,24 @@ if (process.env.MONGOLAB_URI) {
   mongoUri = process.env.MONGOLAB_URI;
 }
 
-mongoose.connect(mongoUri);
+mongoose.connect(mongoUri, { useNewUrlParser: true, useUnifiedTopology: true });
 
-User = mongoose.model('User');
-User.find({ username: 'admin' }).exec(function (err, users) {
-  console.log(users);
-  if (users.length === 0) {
-    console.log('no admin');
-    new User({ username: 'admin', password: 'SuperSecretPassword' }).save(function (err, user, count) {
-        if (err) {
-          console.log('error saving admin user');
-        }
-      });
-  }
+// Wait for connection before executing query
+mongoose.connection.once('open', function() {
+  User = mongoose.model('User');
+  User.find({ username: 'admin' }).exec(function (err, users) {
+    if (err) {
+      console.log('error finding admin user:', err.message);
+      return;
+    }
+    console.log(users);
+    if (!users || users.length === 0) {
+      console.log('no admin');
+      new User({ username: 'admin', password: 'SuperSecretPassword' }).save(function (err, user, count) {
+          if (err) {
+            console.log('error saving admin user');
+          }
+        });
+    }
+  });
 });
