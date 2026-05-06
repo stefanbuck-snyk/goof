@@ -1,10 +1,5 @@
 FROM node:14-slim
 
-# Install MongoDB client tools (for cleanup script)
-RUN apt-get update && apt-get install -y \
-    mongo-tools \
-    && rm -rf /var/lib/apt/lists/*
-
 # Create app directory
 WORKDIR /workspace/project/goof
 
